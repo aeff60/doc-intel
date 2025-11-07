@@ -1,0 +1,245 @@
+/* Global Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'SF Pro Display', sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background: #F5F7FA;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+header {
+    text-align: center;
+    color: #1F2937;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+header p {
+    font-size: 1.1rem;
+    color: #6B7280;
+}
+
+/* Tab Navigation */
+.tab-nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.tab-btn {
+    background: white;
+    color: #4BA3FF;
+    border: 1px solid #E5E7EB;
+    padding: 12px 24px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    font-weight: 500;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.tab-btn:hover {
+    background: #EAF4FF;
+    transform: translateY(-2px);
+}
+
+.tab-btn.active {
+    background: #4BA3FF;
+    color: white;
+    border-color: #4BA3FF;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* Main Content */
+main {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    flex: 1;
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.tab-content h2 {
+    color: #4BA3FF;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #4BA3FF;
+    box-shadow: 0 0 0 3px rgba(75,163,255,0.15);
+}
+
+/* Buttons */
+button[type="submit"] {
+    background: #4BA3FF;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 10px;
+}
+
+button[type="submit"]:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(75,163,255,0.3);
+}
+
+button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Results */
+.results {
+    margin-top: 30px;
+    padding: 25px;
+    background: #F5F7FA;
+    border-radius: 14px;
+    border-left: 4px solid #4BA3FF;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.results h3 {
+    color: #4BA3FF;
+    margin-bottom: 15px;
+}
+
+/* Document Preview Styles */
+.document-preview {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.document-preview-header {
+    background: #F5F7FA;
+    padding: 15px 20px;
+    border-bottom: 1px solid #E5E7EB;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.document-preview-header h4 {
+    margin: 0;
+    color: #111827;
+    font-size: 1.1rem;
+}
+
+/* Simple Line Icons */
+.icon {
+    width: 20px;
+    height: 20px;
+    stroke: #4BA3FF;
+    fill: none;
+    stroke-width: 1.5;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    color: #9CA3AF;
+    border-top: 1px solid #E5E7EB;
+}
+
+footer a {
+    color: #4BA3FF;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    .tab-nav {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .tab-btn {
+        width: 200px;
+    }
+    
+    main {
+        padding: 20px;
+    }
+}

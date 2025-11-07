@@ -1,0 +1,33 @@
+# DocumentFlow Flask Backend Dependencies
+# Core Flask framework and extensions
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Azure Document Intelligence SDK
+azure-ai-documentintelligence==1.0.2
+azure-core==1.35.0
+azure-identity==1.17.1
+
+# HTTP and async handling
+requests==2.32.4
+aiohttp==3.12.15
+asyncio-compat==0.1.2
+
+# File handling and utilities
+Werkzeug==3.0.1
+python-multipart==0.0.20
+Pillow==10.4.0
+
+# Security and authentication (for future use)
+passlib==1.7.4
+python-jose[cryptography]==3.3.0
+bcrypt==4.2.1
+
+# Data validation and serialization
+marshmallow==3.23.1
+pydantic==2.11.7
+
+# Development and testing
+python-dotenv==1.0.1
+pytest==8.3.4
+pytest-flask==1.3.0

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Intelligence - Azure AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Document Intelligence</h1>
+            <p>วิเคราะห์เอกสารด้วย Azure AI Document Intelligence</p>
+        </header>
+
+        <!-- 🔹 เพิ่มปุ่มแท็บ NER -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="document">วิเคราะห์เอกสาร</button>
+            <button class="tab-btn" data-tab="invoice">ใบแจ้งหนี้</button>
+            <button class="tab-btn" data-tab="url">จาก URL</button>
+            <button class="tab-btn" data-tab="ner">ชื่อสินค้า (NER)</button>
+        </nav>
+
+        <main>
+            <!-- Tab: Document Analysis -->
+            <div id="tab-document" class="tab-content active">
+                <h2>วิเคราะห์เอกสารทั่วไป</h2>
+                <form id="form-document">
+                    <div class="form-group">
+                        <label for="file-document">อัปโหลดไฟล์:</label>
+                        <input type="file" id="file-document" accept="application/pdf,image/*" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model-document">โมเดล:</label>
+                        <select id="model-document">
+                            <option value="prebuilt-layout">Layout Analysis</option>
+                            <option value="prebuilt-read">Read (OCR)</option>
+                            <option value="prebuilt-document">Document</option>
+                            <option value="prebuilt-invoice">Invoice</option>
+                            <option value="prebuilt-receipt">Receipt</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="format-document">รูปแบบผลลัพธ์:</label>
+                        <select id="format-document">
+                            <option value="markdown">Markdown</option>
+                            <option value="text">Text</option>
+                            <option value="html">HTML</option>
+                        </select>
+                    </div>
+
+                    <button type="submit">วิเคราะห์เอกสาร</button>
+                </form>
+            </div>
+
+            <!-- Tab: Invoice Analysis -->
+            <div id="tab-invoice" class="tab-content">
+                <h2>วิเคราะห์ใบแจ้งหนี้</h2>
+                <form id="form-invoice">
+                    <div class="form-group">
+                        <label for="file-invoice">อัปโหลดใบแจ้งหนี้:</label>
+                        <input type="file" id="file-invoice" accept="application/pdf,image/*" required>
+                    </div>
+
+                    <button type="submit">วิเคราะห์ใบแจ้งหนี้</button>
+                </form>
+            </div>
+
+            <!-- Tab: URL Analysis -->
+            <div id="tab-url" class="tab-content">
+                <h2>วิเคราะห์จาก URL</h2>
+                <form id="form-url">
+                    <div class="form-group">
+                        <label for="url-input">URL ของไฟล์:</label>
+                        <input type="url" id="url-input" placeholder="https://example.com/document.pdf" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model-url">โมเดล:</label>
+                        <select id="model-url">
+                            <option value="prebuilt-layout">Layout Analysis</option>
+                            <option value="prebuilt-read">Read (OCR)</option>
+                            <option value="prebuilt-document">Document</option>
+                        </select>
+                    </div>
+
+                    <button type="submit">วิเคราะห์จาก URL</button>
+                </form>
+            </div>
+
+            <!-- 🔹 Tab: NER Analysis -->
+            <div id="tab-ner" class="tab-content">
+                <h2>🔎 วิเคราะห์ชื่อสินค้า (Named Entity Recognition)</h2>
+                <form id="form-ner">
+                    <div class="form-group">
+                        <label for="ner-input-type">เลือกวิธีใส่ข้อมูล:</label>
+                        <select id="ner-input-type">
+                            <option value="text">พิมพ์ข้อความเอง</option>
+                            <option value="file">อัปโหลดไฟล์ข้อความ (.txt)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="ner-text-group">
+                        <label for="ner-text">ข้อความ:</label>
+                        <textarea id="ner-text" rows="5" placeholder="เช่น ฉันซื้อ Contoso Air Vacuum 3000 และ Contoso Blender Pro."></textarea>
+                    </div>
+
+                    <div class="form-group hidden" id="ner-file-group">
+                        <label for="ner-file">อัปโหลดไฟล์ข้อความ:</label>
+                        <input type="file" id="ner-file" accept=".txt">
+                    </div>
+
+                    <button type="submit">วิเคราะห์ชื่อสินค้า</button>
+                </form>
+            </div>
+
+            <!-- Loading indicator -->
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>กำลังประมวลผล...</p>
+            </div>
+
+            <!-- Results -->
+            <div id="results" class="results hidden">
+                <h3>ผลการวิเคราะห์</h3>
+                <div id="results-content"></div>
+            </div>
+
+            <!-- Error display -->
+            <div id="error" class="error hidden">
+                <h3>เกิดข้อผิดพลาด</h3>
+                <p id="error-message"></p>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2025 Azure AI Document Intelligence & Language Service Demo</p>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

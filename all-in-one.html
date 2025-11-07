@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocumentFlow — Smart Document Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #4BA3FF;
+            --primary-blue-dark: #3B8FE8;
+            --light-gray: #F5F7FA;
+            --medium-gray: #E2E8F0;
+            --text-primary: #1E293B;
+            --text-secondary: #475569;
+            --bg-primary: #FFFFFF;
+            --success-color: #10B981;
+            --warning-color: #F59E0B;
+            --error-color: #EF4444;
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.05);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .upload-section, .results-section {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--medium-gray);
+            border-radius: var(--radius-lg);
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-blue);
+            background: rgba(75, 163, 255, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-blue);
+            background: rgba(75, 163, 255, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--primary-blue);
+        }
+
+        .upload-text {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        #fileInput {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        /* Settings */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        select, input {
+            padding: 12px;
+            border: 1px solid var(--medium-gray);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-blue-dark);
+        }
+
+        .btn-primary:disabled {
+            background: var(--medium-gray);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--medium-gray);
+        }
+
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--light-gray);
+            border-left: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Results */
+        .results-section {
+            min-height: 400px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 60px 20px;
+        }
+
+        .no-results-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Document Info */
+        .document-info {
+            background: var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .document-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .meta-label {
+            font-weight: 500;
+        }
+
+        .meta-value {
+            color: var(--text-secondary);
+        }
+
+        /* Product List */
+        .product-section {
+            margin-top: 20px;
+        }
+
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .product-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--medium-gray);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .product-item:hover {
+            border-color: var(--primary-blue);
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .product-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .product-confidence {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .confidence-high {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .confidence-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .confidence-low {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-color);
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Edit Mode */
+        .product-edit {
+            display: none;
+            gap: 12px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .product-edit input {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .product-item.editing .product-info {
+            display: none;
+        }
+
+        .product-item.editing .product-edit {
+            display: flex;
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Content Preview */
+        .content-preview {
+            background: var(--light-gray);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        /* File Preview */
+        .preview-section {
+            margin-top: 30px;
+            background: var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--medium-gray);
+        }
+
+        .preview-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .preview-container {
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--medium-gray);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Image Preview */
+        .image-preview {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* PDF Preview */
+        .pdf-preview {
+            width: 100%;
+            height: 400px;
+            border: none;
+            background: #f5f5f5;
+        }
+
+        .pdf-fallback {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            background: var(--light-gray);
+        }
+
+        .pdf-fallback-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .pdf-download-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: var(--primary-blue);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+        }
+
+        .pdf-download-link:hover {
+            background: var(--primary-blue-dark);
+        }
+
+        /* Text Preview */
+        .text-preview {
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            color: var(--text-primary);
+        }
+
+        /* File Info */
+        .file-info {
+            padding: 16px 20px;
+            background: var(--light-gray);
+            border-bottom: 1px solid var(--medium-gray);
+            font-size: 14px;
+        }
+
+        .file-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .file-info-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .file-info-label {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .file-info-value {
+            color: var(--text-secondary);
+        }
+
+        /* Preview Loading */
+        .preview-loading {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .preview-loading .spinner {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .upload-section, .results-section {
+                padding: 20px;
+            }
+
+            .document-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .product-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .product-actions {
+                align-self: flex-end;
+            }
+
+            .file-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .image-preview, .pdf-preview {
+                max-height: 250px;
+            }
+
+            .text-preview {
+                max-height: 200px;
+            }
+        }
+
+        /* Animation */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">📄</div>
+                DocumentFlow
+            </div>
+            <div class="subtitle">Smart Document Management with AI-Powered Product Extraction</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2 class="section-title">
+                    📤 Upload Document
+                </h2>
+
+                <!-- Upload Area -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click or drag files to upload</div>
+                    <div class="upload-hint">Support: PDF, JPG, PNG, TIFF (Max 50MB)</div>
+                    <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif" multiple>
+                </div>
+
+                <!-- Settings -->
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label class="form-label">Analysis Model:</label>
+                        <select id="modelSelect">
+                            <option value="prebuilt-layout">Layout Analysis</option>
+                            <option value="prebuilt-read">OCR Read</option>
+                            <option value="prebuilt-document">Document</option>
+                            <option value="prebuilt-invoice">Invoice</option>
+                            <option value="prebuilt-receipt">Receipt</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Output Format:</label>
+                        <select id="formatSelect">
+                            <option value="markdown">Markdown</option>
+                            <option value="text">Plain Text</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Process Button -->
+                <button class="btn btn-primary btn-full" id="processBtn" disabled>
+                    <span>🚀</span> Analyze Document
+                </button>
+
+                <!-- Loading -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>Processing document with AI...</div>
+                </div>
+
+                <!-- File Preview Section -->
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <h3 class="preview-title">
+                        <span>👁️</span> File Preview
+                        <button class="btn btn-secondary btn-small" id="clearPreviewBtn">Clear</button>
+                    </h3>
+                    <div class="preview-container" id="previewContainer">
+                        <!-- Preview content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2 class="section-title">
+                    📊 Analysis Results
+                </h2>
+
+                <!-- Status Messages -->
+                <div class="status-message" id="statusMessage"></div>
+
+                <!-- No Results -->
+                <div class="no-results" id="noResults">
+                    <div class="no-results-icon">📄</div>
+                    <div>Upload a document to see analysis results</div>
+                </div>
+
+                <!-- Document Results -->
+                <div id="results" style="display: none;">
+                    <!-- Document Info -->
+                    <div class="document-info" id="documentInfo"></div>
+
+                    <!-- Product Section -->
+                    <div class="product-section">
+                        <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            <span>🏷️</span> Extracted Products
+                            <button class="btn btn-secondary btn-small" id="extractBtn" style="margin-left: auto;">
+                                Extract Products
+                            </button>
+                        </h3>
+                        
+                        <div id="productList" class="product-list"></div>
+                        
+                        <div id="noProducts" style="text-align: center; padding: 20px; color: var(--text-secondary); display: none;">
+                            <div style="font-size: 24px; margin-bottom: 8px;">🔍</div>
+                            <div>No products found. Try extracting products from the document content.</div>
+                        </div>
+                    </div>
+
+                    <!-- Content Preview -->
+                    <div class="content-preview" id="contentPreview"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentDocumentContent = '';
+        let currentProducts = [];
+        let nextProductId = 1;
+
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const modelSelect = document.getElementById('modelSelect');
+        const formatSelect = document.getElementById('formatSelect');
+        const processBtn = document.getElementById('processBtn');
+        const loading = document.getElementById('loading');
+        const noResults = document.getElementById('noResults');
+        const results = document.getElementById('results');
+        const statusMessage = document.getElementById('statusMessage');
+        const documentInfo = document.getElementById('documentInfo');
+        const contentPreview = document.getElementById('contentPreview');
+        const extractBtn = document.getElementById('extractBtn');
+        const productList = document.getElementById('productList');
+        const noProducts = document.getElementById('noProducts');
+        const previewSection = document.getElementById('previewSection');
+        const previewContainer = document.getElementById('previewContainer');
+        const clearPreviewBtn = document.getElementById('clearPreviewBtn');
+
+        // File upload handling
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        fileInput.addEventListener('change', handleFileSelect);
+        processBtn.addEventListener('click', processDocument);
+        extractBtn.addEventListener('click', extractProducts);
+        clearPreviewBtn.addEventListener('click', clearPreview);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        }
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                processBtn.disabled = false;
+                updateUploadArea(`📎 ${file.name}`, `Size: ${formatFileSize(file.size)}`);
+                showFilePreview(file);
+            }
+        }
+
+        function updateUploadArea(text, hint) {
+            const uploadIcon = uploadArea.querySelector('.upload-icon');
+            const uploadText = uploadArea.querySelector('.upload-text');
+            const uploadHint = uploadArea.querySelector('.upload-hint');
+            
+            uploadText.textContent = text;
+            uploadHint.textContent = hint;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showFilePreview(file) {
+            previewSection.style.display = 'block';
+            
+            // Show loading
+            previewContainer.innerHTML = `
+                <div class="preview-loading">
+                    <div class="spinner"></div>
+                    <div>Loading preview...</div>
+                </div>
+            `;
+
+            // File information
+            const fileInfo = {
+                'Name': file.name,
+                'Size': formatFileSize(file.size),
+                'Type': file.type || 'Unknown',
+                'Modified': file.lastModified ? new Date(file.lastModified).toLocaleDateString() : 'Unknown'
+            };
+
+            // Create file info section
+            const fileInfoHtml = `
+                <div class="file-info">
+                    <div class="file-info-grid">
+                        ${Object.entries(fileInfo).map(([key, value]) => `
+                            <div class="file-info-item">
+                                <span class="file-info-label">${key}:</span>
+                                <span class="file-info-value">${value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                if (file.type.startsWith('image/')) {
+                    showImagePreview(file, fileInfoHtml);
+                } else if (file.type === 'application/pdf') {
+                    showPDFPreview(file, fileInfoHtml);
+                } else if (file.type.startsWith('text/')) {
+                    showTextPreview(file, fileInfoHtml);
+                } else {
+                    showUnsupportedPreview(file, fileInfoHtml);
+                }
+            }, 500);
+        }
+
+        function showImagePreview(file, fileInfoHtml) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewContainer.innerHTML = `
+                    ${fileInfoHtml}
+                    <img src="${e.target.result}" alt="${file.name}" class="image-preview" />
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showPDFPreview(file, fileInfoHtml) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const blob = new Blob([e.target.result], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                
+                previewContainer.innerHTML = `
+                    ${fileInfoHtml}
+                    <div class="pdf-fallback">
+                        <div class="pdf-fallback-icon">📄</div>
+                        <div>PDF Preview</div>
+                        <div style="font-size: 14px; margin-top: 8px; color: var(--text-secondary);">
+                            ${file.name}
+                        </div>
+                        <a href="${url}" target="_blank" class="pdf-download-link">
+                            <span>👁️</span> View PDF
+                        </a>
+                    </div>
+                `;
+                
+                // Try to embed PDF if browser supports it
+                if (navigator.userAgent.includes('Chrome') || navigator.userAgent.includes('Firefox')) {
+                    const embed = document.createElement('embed');
+                    embed.src = url;
+                    embed.type = 'application/pdf';
+                    embed.className = 'pdf-preview';
+                    embed.style.display = 'none';
+                    
+                    embed.onload = function() {
+                        const fallback = previewContainer.querySelector('.pdf-fallback');
+                        if (fallback) {
+                            fallback.style.display = 'none';
+                            embed.style.display = 'block';
+                        }
+                    };
+                    
+                    previewContainer.appendChild(embed);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function showTextPreview(file, fileInfoHtml) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const preview = content.length > 2000 ? 
+                    content.substring(0, 2000) + '\n\n... (truncated)' : 
+                    content;
+                
+                previewContainer.innerHTML = `
+                    ${fileInfoHtml}
+                    <div class="text-preview">${escapeHtml(preview)}</div>
+                `;
+            };
+            reader.readAsText(file);
+        }
+
+        function showUnsupportedPreview(file, fileInfoHtml) {
+            previewContainer.innerHTML = `
+                ${fileInfoHtml}
+                <div class="pdf-fallback">
+                    <div class="pdf-fallback-icon">📁</div>
+                    <div>Preview not available</div>
+                    <div style="font-size: 14px; margin-top: 8px; color: var(--text-secondary);">
+                        File type: ${file.type || 'Unknown'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function clearPreview() {
+            previewSection.style.display = 'none';
+            previewContainer.innerHTML = '';
+            fileInput.value = '';
+            processBtn.disabled = true;
+            updateUploadArea('Click or drag files to upload', 'Support: PDF, JPG, PNG, TIFF (Max 50MB)');
+        }
+
+        async function processDocument() {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            showLoading();
+            hideStatus();
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('model_id', modelSelect.value);
+                formData.append('output_content_format', formatSelect.value);
+
+                const response = await fetch('/analyze/document', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                displayResults(result, file);
+                showStatus('Document analyzed successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus(`Error: ${error.message}`, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayResults(result, file) {
+            // Store content for product extraction
+            currentDocumentContent = result.content || '';
+            currentProducts = [];
+            
+            // Hide no results, show results
+            noResults.style.display = 'none';
+            results.style.display = 'block';
+            
+            // Document info
+            const info = {
+                'File Name': file.name,
+                'File Size': formatFileSize(file.size),
+                'Model Used': result.model_id,
+                'Content Format': result.content_format,
+                'Pages': result.pages_count || 0,
+                'Analysis Time': new Date().toLocaleTimeString()
+            };
+            
+            displayDocumentInfo(info);
+            
+            // Content preview
+            if (currentDocumentContent) {
+                contentPreview.textContent = currentDocumentContent;
+                contentPreview.style.display = 'block';
+            } else {
+                contentPreview.style.display = 'none';
+            }
+            
+            // Reset products
+            displayProducts([]);
+        }
+
+        function displayDocumentInfo(info) {
+            documentInfo.innerHTML = Object.entries(info)
+                .map(([key, value]) => `
+                    <div class="meta-item">
+                        <span class="meta-label">${key}:</span>
+                        <span class="meta-value">${value}</span>
+                    </div>
+                `).join('');
+        }
+
+        async function extractProducts() {
+            if (!currentDocumentContent.trim()) {
+                showStatus('No document content available for product extraction', 'error');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch('/analyze/ner', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: currentDocumentContent
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                // Convert to our product format
+                const products = result.product_entities.map(entity => ({
+                    id: nextProductId++,
+                    name: entity.text,
+                    confidence: entity.confidence_score,
+                    category: entity.category,
+                    original: entity.text
+                }));
+
+                currentProducts = products;
+                displayProducts(products);
+                
+                if (products.length > 0) {
+                    showStatus(`Found ${products.length} product(s) in the document`, 'success');
+                } else {
+                    showStatus('No products found in the document content', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus(`Error extracting products: ${error.message}`, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayProducts(products) {
+            if (products.length === 0) {
+                productList.innerHTML = '';
+                noProducts.style.display = 'block';
+                return;
+            }
+
+            noProducts.style.display = 'none';
+            
+            productList.innerHTML = products.map(product => `
+                <div class="product-item fade-in" data-id="${product.id}">
+                    <div class="product-info">
+                        <div class="product-name">${escapeHtml(product.name)}</div>
+                        <div class="product-meta">
+                            Category: ${product.category}
+                            <span class="product-confidence ${getConfidenceClass(product.confidence)}">
+                                ${(product.confidence * 100).toFixed(1)}%
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="product-edit">
+                        <input type="text" value="${escapeHtml(product.name)}" class="edit-input">
+                        <button class="btn btn-primary btn-small save-btn">Save</button>
+                        <button class="btn btn-secondary btn-small cancel-btn">Cancel</button>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <button class="btn btn-secondary btn-small edit-btn">✏️ Edit</button>
+                        <button class="btn btn-danger btn-small delete-btn">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add event listeners
+            addProductEventListeners();
+        }
+
+        function addProductEventListeners() {
+            // Edit buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productItem = e.target.closest('.product-item');
+                    startEditing(productItem);
+                });
+            });
+
+            // Save buttons
+            document.querySelectorAll('.save-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productItem = e.target.closest('.product-item');
+                    saveProduct(productItem);
+                });
+            });
+
+            // Cancel buttons
+            document.querySelectorAll('.cancel-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productItem = e.target.closest('.product-item');
+                    cancelEditing(productItem);
+                });
+            });
+
+            // Delete buttons
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productItem = e.target.closest('.product-item');
+                    deleteProduct(productItem);
+                });
+            });
+
+            // Enter key for save
+            document.querySelectorAll('.edit-input').forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        const productItem = e.target.closest('.product-item');
+                        saveProduct(productItem);
+                    }
+                });
+            });
+        }
+
+        function startEditing(productItem) {
+            productItem.classList.add('editing');
+            const input = productItem.querySelector('.edit-input');
+            input.focus();
+            input.select();
+        }
+
+        function saveProduct(productItem) {
+            const productId = parseInt(productItem.dataset.id);
+            const newName = productItem.querySelector('.edit-input').value.trim();
+            
+            if (!newName) {
+                showStatus('Product name cannot be empty', 'error');
+                return;
+            }
+
+            // Update in current products array
+            const product = currentProducts.find(p => p.id === productId);
+            if (product) {
+                product.name = newName;
+            }
+
+            productItem.classList.remove('editing');
+            
+            // Update display
+            const nameElement = productItem.querySelector('.product-name');
+            nameElement.textContent = newName;
+            
+            showStatus('Product updated successfully', 'success');
+        }
+
+        function cancelEditing(productItem) {
+            productItem.classList.remove('editing');
+            
+            // Reset input value
+            const productId = parseInt(productItem.dataset.id);
+            const product = currentProducts.find(p => p.id === productId);
+            if (product) {
+                productItem.querySelector('.edit-input').value = product.name;
+            }
+        }
+
+        function deleteProduct(productItem) {
+            const productId = parseInt(productItem.dataset.id);
+            
+            if (confirm('Are you sure you want to delete this product?')) {
+                // Remove from current products array
+                currentProducts = currentProducts.filter(p => p.id !== productId);
+                
+                // Remove from DOM with animation
+                productItem.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => {
+                    productItem.remove();
+                    
+                    // Check if no products left
+                    if (currentProducts.length === 0) {
+                        noProducts.style.display = 'block';
+                    }
+                }, 300);
+                
+                showStatus('Product deleted successfully', 'success');
+            }
+        }
+
+        function getConfidenceClass(confidence) {
+            if (confidence >= 0.8) return 'confidence-high';
+            if (confidence >= 0.5) return 'confidence-medium';
+            return 'confidence-low';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showLoading() {
+            loading.classList.add('show');
+        }
+
+        function hideLoading() {
+            loading.classList.remove('show');
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message show status-${type}`;
+            
+            // Auto hide after 5 seconds
+            setTimeout(hideStatus, 5000);
+        }
+
+        function hideStatus() {
+            statusMessage.classList.remove('show');
+        }
+
+        // Add fadeOut animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translateX(0); }
+                to { opacity: 0; transform: translateX(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

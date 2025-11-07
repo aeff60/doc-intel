@@ -1,0 +1,13 @@
+react-client\node_modules
+.env
+build
+.DS_Store
+.vscode
+npm
+yarn-error.log
+.idea
+dist
+coverage
+*.log
+*.local
+*.tsbuildinfo
